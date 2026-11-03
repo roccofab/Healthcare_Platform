@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+html,
+body,
+#app {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background-color: #f8fafc;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+
+  padding: 0 1rem;
+  margin-bottom: 2rem;
+
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.toolbar-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 0.45rem;
+
+  width: 78px;
+  height: 72px;
+
+  background: transparent;
+  border: none;
+  cursor: pointer;
+
+  color: #111827;
+
+  font-size: 0.92rem;
+  font-weight: 500;
+
+  border-bottom: 3px solid transparent;
+
+  transition:
+    background-color 0.18s,
+    border-color 0.18s,
+    color 0.18s;
+}
+
+.toolbar-button i {
+  font-size: 1.35rem;
+}
+
+.toolbar-button:hover {
+  background: #ececec;
+}
+
+.toolbar-button.active {
+  border-bottom: 3px solid #4b5563;
+}
+
+.toolbar-button:focus {
+  outline: none;
+}
+
+.toolbar-button:active {
+  background: #e5e5e5;
+}

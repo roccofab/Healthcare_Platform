@@ -1,0 +1,163 @@
+/**
+ * Prisma schema file contains data model definitions and configuration, and is used by Prisma Migrate to generate migrations.
+ * -@autoIncrement: The field value will be automatically incremented for each new record.
+ * -@unique: The field must have a unique value across the table.
+ * -@relation: Defines a relation between two models, specifying the fields and references for the relation.
+ * -@default: Specifies a default value for the field.
+ */
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                  Int           @id @default(autoincrement())
+  name                String
+  phoneNumber         String        @unique
+  email               String        @unique
+  password            String
+  role                userRole
+  specialization      String        @default("Employee Administrative")
+  doctor              Doctor?
+  patient             Patient?
+  createdAppointments Appointment[] @relation("AppointmentCreatedBy")
+
+  @@index([specialization])
+  @@map("User")
+}
+
+model Doctor {
+  id             Int           @id @default(autoincrement())
+  specialization String
+  phoneNumber    String        @unique
+  email          String?       @unique
+  userId         Int           @unique
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  appointments   Appointment[]
+  details        Details[]
+
+  @@map("Doctor")
+}
+
+model Patient {
+  id           Int           @id @default(autoincrement())
+  name         String
+  fiscalCode   String?       @unique
+  email        String?       @unique
+  phoneNumber  String?       @unique
+  userId       Int?          @unique
+  user         User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  appointments Appointment[]
+
+  @@map("Patient")
+}
+
+model Appointment {
+  id            Int               @id @default(autoincrement())
+  description   String
+  createdById   Int
+  doctorId      Int?
+  patientId     Int
+  date          DateTime          @db.Date
+  start_time    DateTime          @db.Time(0)
+  end_time      DateTime          @db.Time(0)
+  status        appointmentStatus @default(SCHEDULED)
+  paymentMethod PaymentMethod?
+  createdBy     User              @relation("AppointmentCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  doctor        Doctor?           @relation(fields: [doctorId], references: [id], onDelete: SetNull)
+  patient       Patient           @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  details       Details[]
+  invoice       Invoices?
+
+  @@index([doctorId, date, start_time])
+  @@index([patientId])
+  @@map("Appointment")
+}
+
+model Details {
+  id            Int         @id @default(autoincrement())
+  type          DetailsType
+  content       String
+  createdAt     DateTime    @default(now())
+  doctorId      Int
+  version       Int
+  appointmentId Int
+  doctor        Doctor      @relation(fields: [doctorId], references: [id], onDelete: Restrict)
+  appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+
+  @@index([appointmentId, createdAt])
+  @@map("Details")
+}
+
+model Invoices {
+  id            Int           @id @default(autoincrement())
+  appointmentId Int           @unique
+  invoiceDate   DateTime      @default(now())
+  total         Float
+  status        InvoiceStatus @default(PENDING)
+  notes         String?
+  appointment   Appointment   @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  payments      Payment[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([appointmentId])
+  @@index([status])
+  @@map("Invoices")
+}
+
+model Payment {
+  id          Int           @id @default(autoincrement())
+  amount      Float
+  paymentDate DateTime
+  method      PaymentMethod @default(OTHER)
+  status      String
+  invoiceId   Int
+  invoice     Invoices      @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  createdAt   DateTime      @default(now())
+
+  @@index([invoiceId])
+  @@map("Payment")
+}
+
+enum appointmentStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELED
+}
+
+enum userRole {
+  ADMIN
+  EMPLOYEE
+}
+
+enum DetailsType {
+  DIAGNOSIS
+  THERAPY
+  REPORT
+}
+
+enum InvoiceStatus {
+  PENDING
+  PAID
+  OVERDUE
+  CANCELED
+}
+
+enum PaymentMethod {
+  CASH
+  CREDIT_CARD
+  BANK_TRANSFER
+  CHECK
+  OTHER
+}
+
+//erd generator to generate ERD diagram from prisma schema
+generator erd {
+  provider = "prisma-erd-generator"
+  output   = "../ERD.md"
+}
