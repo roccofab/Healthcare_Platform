@@ -71,7 +71,7 @@
 
 - Open: http://localhost:5173
 
-- API docs: http://localhost:3000
+- API docs: http://localhost:3000/api-docs/
 
 
 
